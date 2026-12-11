@@ -1,10 +1,7 @@
 package comp2450;
 
-public class Item {
-    int positionX;
-    int positionY;
-    Item(int positionX, int positionY) {
-        this.positionX = positionX;
-        this.positionY = positionY;
-    }
+public interface Item {
+    void applyItem(Player player);
+    int getX();
+    int getY();
 }

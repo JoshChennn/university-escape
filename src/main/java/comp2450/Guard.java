@@ -1,10 +1,12 @@
 package comp2450;
 
 public class Guard {
-    int positionX;
-    int positionY;
-    Guard(int positionX, int positionY) {
-        this.positionX = positionX;
-        this.positionY = positionY;
+    Maze maze;
+    Coordinate position;
+    Guard(Maze maze, int x, int y) {
+        position = new Coordinate(maze);
+        this.position.x = x;
+        this.position.y = y;
+        this.maze = maze;
     }
 }
