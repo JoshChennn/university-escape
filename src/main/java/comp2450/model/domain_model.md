@@ -6,114 +6,160 @@ For the domain model, the Maze class acts as a main game object, holding each of
 
 ```mermaid
 classDiagram
-direction TB
+    direction TB
     class Maze {
-	    -positiveWholeNumber width
-	    -positiveWholeNumber height
-		-List~Guards~ guards
-		-Player player
-		-List~Wall~ walls
-		-List~Assignment~ assignments
-		-List~Powerup~ powerups
+        -int width
+        -int height
+        -int totalAssignments
+        -int completedAssignments
+        -ArrayList~Guards~ guards
+        -Player player
+        -ArrayList~Wall~ walls
+        -ArrayList~Assignment~ assignments
+        -ArrayList~Item~ items
     }
 
-	class Coordinate {
-		-positiveWholeNumber x
-		-positiveWholeNumber y
-	}
+    class Coordinate {
+        -int x
+        -int y
+    }
 
     class Guard {
-	    -Coordinate position
-		-positiveWholeNumber speed
+        -Coordinate position
+        +move(Coordinate position, Direction direction) void
     }
 
-    class Powerup {
-		-Coordinate position
-		+applyPowerup()
+    class Item {
+        -Coordinate position
+        +applyItem(Player player)
     }
 
     class Wall {
-	    -WallType type
-		-Coordinate position
+        -WallType type
+        -Coordinate position
     }
 
     class WallType {
-	    WALL
-	    EXIT
+        WALL
+        EXIT
     }
 
     class InstantExtraLife {
-		+addLife(Player player)
+        +applyItem(Player player)
+    }
+
+    class InstantExtraPoints {
+        -int points
+        +applyItem(Player player)
     }
 
     class Player {
-	    -Coordinate position
-		-positiveWholeNumber speed
-		-positiveWholeNumber lives
-	    -List~SpeedPotion~ inventory
-		-List~Assignment~ assignmentInventory
-	    +move(Player player) nothing 
-	    +applyPowerup(Powerup powerup) nothing
-		+doAssignment(Assignment assignment) passOrFail
-		+completeSet(List~Assignment~ assignmentInventory) : applyPowerup(InstantExtraLife)
+        -Coordinate position
+        -int speed
+        -int lives
+        -ArrayList~SpeedPotion~ inventory
+        -ArrayList~Assignment~ assignmentInventory
+        -int points
+        -boolean boostActive
+        -Guard nearestGuard
+        +move(Coordinate position, Direction direction) void
+        +applyItem(Item items) void
+        +doAssignment(Assignment assignment) boolean
+        +completeSet(List~Assignment~ assignmentInventory) : void
     }
 
-    class SpeedPotion { 
-	    -positiveWholeNumber speed
-		-time duration 
-		+increaseSpeed(Player player, speed)
+    class SpeedPotion {
+        -int durationTurns
+        +applyItem(Player player)
+        +increaseSpeed(Player player, speed)
     }
 
-    class AssignmentSet {
-		-text title 
-		-List~Assignment~ assignmentsInSet
-		-positiveWholeNumber assignmentsCompleted
+    class KillPotion {
+        +applyItem(Player player)
+        +removeGuard(Guard guard)
+    }
+
+    class Set {
+        -String name
+        -ArrayList~Assignment~ assignmentsInSet
+        -int assignmentsCompleted
     }
 
     class Assignment {
-		-text title
-		-trueOrFalse completed
-		-Coordinate position
+        -String name
+        -Set owner
+        -boolean completed
+        -Coordinate position
     }
-	
-	class Move {
-		+moveUp(position, speed) newXCoordinate
-		+moveDown(position, speed) newXCoordinate
-		+moveLeft(position, speed) newYCoordinate
-		+moveRight(position, speed) newYCoordinate
-	}
 
-	<<Record>> Wall
-	<<Enumeration>> WallType
-	<<Interface>> Powerup
-	<<Record>> InstantExtraLife
-	<<Record>> SpeedPotion
-	<<Interface>> Move
+    class Move {
+        +move(Coordinate position, Direction direction) void
+    }
 
-	note for Maze "class invariants:<br>width &gt;= 1<br>height &gt;= 1<br>guards.length &gt;= 1<br>player != null<br>exit != null<br>assignments.length &gt;= 1"
-	note for Wall "class invariants:<br>type != null"
-	note for Player "class invariants:<br>positionX &gt;= 0<br style='--tw-border-spacing-y: 0; --tw-translate-x: 0; --tw-translate-y: 0; --tw-rotate: 0; --tw-skew-x: 0; --tw-skew-y: 0; --tw-scale-x: 1; --tw-scale-y: 1; --tw-pan-x: ; --tw-pan-y: ; --tw-pinch-zoom: ; --tw-scroll-snap-strictness: proximity; --tw-gradient-from-position: ; --tw-gradient-via-position: ; --tw-gradient-to-position: ; --tw-ordinal: ; --tw-slashed-zero: ; --tw-numeric-figure: ; --tw-numeric-spacing: ; --tw-numeric-fraction: ; --tw-ring-inset: ; --tw-ring-offset-width: 0px; --tw-ring-offset-color: ﬂ°fff¶ß --tw-ring-color: ﬂ°3b82f680¶ß --tw-ring-offset-shadow: 0 0 ﬂ°°0000¶ß --tw-ring-shadow: 0 0 ﬂ°°0000¶ß --tw-shadow: 0 0 ﬂ°°0000¶ß --tw-shadow-colored: 0 0 ﬂ°°0000¶ß --tw-blur: ; --tw-brightness: ; --tw-contrast: ; --tw-grayscale: ; --tw-hue-rotate: ; --tw-invert: ; --tw-saturate: ; --tw-sepia: ; --tw-drop-shadow: ; --tw-backdrop-blur: ; --tw-backdrop-brightness: ; --tw-backdrop-contrast: ; --tw-backdrop-grayscale: ; --tw-backdrop-hue-rotate: ; --tw-backdrop-invert: ; --tw-backdrop-opacity: ; --tw-backdrop-saturate: ; --tw-backdrop-sepia: ; --tw-contain-size: ; --tw-contain-layout: ; --tw-contain-paint: ; --tw-contain-style: ;'>positionY &gt;=0<br>positionX &lt;= Maze.width<br>positionY &lt;= Maze.height<br>lives &gt;= 0<br>"
-	note for Guard "class invariants:<br>positionX &gt;= 0<br>positionY &gt;=0<br>positionX &lt;= Maze.width<br>positionY &lt;= Maze.height"
-	note for AssignmentSet "class invariants:<br>title != null<br>assignmentsCompleted <= assignmentsInSet.length"
-	note for Assignment "class invariants:<br>type != null<br>type == COMP2450_A1 or COMP2450_A2"
-	note for Coordinate "class invariants:<br>x <= Maze.width<br>y <= Maze.height"
+    class Stack {
+        +push(Node node) void
+        +pop() Node
+        +peek() Node
+        +size() int
+        +isEmpty() boolean
+    }
+
+    class LinkedListStack {
+        -Node root
+        +push(Node node) void
+        +pop() Node
+        +peek() Node
+        +size() int
+        +isEmpty() boolean
+    }
+
+    class Node {
+        -Coordinate coordinate
+        -Node nextNode
+    }
+
+    <<Enumeration>> WallType
+    <<Interface>> Item
+    <<Interface>> Move
+    <<Interface>> Stack
+    <<Record>> Wall
+    <<Record>> InstantExtraLife
+    <<Record>> InstantExtraLife
+
+    note for Maze "class invariants:<br>width &gt;= 1<br>height &gt;= 1<br>totalAssignments &gt;= 1<br>completedAssignments &gt;= 0<br>guards.length &gt;= 1<br>player != null<br>walls.length >= 1<br>assignments.length &gt;= 1<br>items.length >= 0"
+    note for Wall "class invariants:<br>type == WALL or EXIT<br>position != null"
+    note for Player "class invariants:<br>position != null<br>speed >= 1<br>lives &gt;= 0<br>inventory.length >= 0<br> assignmentInventory.length >= 0<br>points >= 0<br>boostActive != null"
+    note for Guard "class invariants:<br>position != null"
+    note for Set "class invariants:<br>name != null<br>!name.isEmpty()<br>assignmentsInSet != null<br>assignmentsCompleted <= assignmentsInSet.size()<br>assignmentsCompleted >= 0"
+    note for Assignment "class invariants:<br>position != null<br>name != null<br>!name.isEmpty()<br>owner != null"
+    note for Coordinate "class invariants:<br>x >= 0<br>y >= 0<br>x <= Maze.width<br>y <= Maze.height"
+    note for SpeedPotion "class invariants:<br>durationTurns >= 1"
+    note for InstantExtraPoints "class invariants:<br>points > 0"
+    note for Node "class invariants:<br>coordinate != null"
+    note for LinkedListStack "class invariants:<br>root != null"
 
     Maze --* Wall
-    Maze --* AssignmentSet
+    Maze --* Set
     Maze --* Player
     Maze --* Guard
-	Maze --* Powerup
+    Maze --* Item
     Wall --* WallType
-    Powerup <-- SpeedPotion
-    Powerup <-- InstantExtraLife
+    Item <-- SpeedPotion
+    Item <-- KillPotion
+    Item <-- InstantExtraLife
+    Item <-- InstantExtraPoints
     Player --* SpeedPotion
-	Player --* AssignmentSet
-	Player --> Move
-	Guard --> Move
-    AssignmentSet --* Assignment
-	Player --o Coordinate
-	Guard --o Coordinate
-	Powerup --o Coordinate
-	AssignmentSet --o Coordinate
-	Wall --o Coordinate
+    Player --* KillPotion
+    Player --* Set
+    Player --> Move
+    Guard --> Move
+    Set --* Assignment
+    Player --> Coordinate
+    Guard --> Coordinate
+    Item --> Coordinate
+    Set --> Coordinate
+    Wall --> Coordinate
+    LinkedListStack --> Stack
+    LinkedListStack --* Node
+    Maze --* LinkedListStack
 ```

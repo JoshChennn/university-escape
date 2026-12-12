@@ -18,7 +18,7 @@ public class Maze {
     int height;
     int totalAssignments;
     int completedAssignments;
-    Player player;
+    Player player = new Player(this, 0, 0);
     ArrayList<Wall> walls;
     Maze(int width, int height) {
         this.width = width;
@@ -29,11 +29,11 @@ public class Maze {
 
     private void checkMaze() {
         // Class invariants
-//        Preconditions.checkState(width >= 0, "Maze width can't be negative.");
-//        Preconditions.checkState(height >= 0, "Maze height can't be negative.");
-//        Preconditions.checkState(totalAssignments >= 0, "Total number of assignments can't be negative.");
-//        Preconditions.checkState(completedAssignments >= 0, "Number of completed assignments can't be negative.");
-//        Preconditions.checkNotNull(player, "Maze must have a player, can't be null.");
+        Preconditions.checkState(width >= 0, "Maze width can't be negative.");
+        Preconditions.checkState(height >= 0, "Maze height can't be negative.");
+        Preconditions.checkState(totalAssignments >= 0, "Total number of assignments can't be negative.");
+        Preconditions.checkState(completedAssignments >= 0, "Number of completed assignments can't be negative.");
+        Preconditions.checkNotNull(player, "Maze must have a player, can't be null.");
 //        Preconditions.checkNotNull(walls, "Maze must have walls, can't be null.");
 //        Preconditions.checkNotNull(assignments, "Maze must have assignments, can't be null.");
 //        Preconditions.checkNotNull(items, "Maze must have items, can't be null.");

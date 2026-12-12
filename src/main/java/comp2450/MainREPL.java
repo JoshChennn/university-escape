@@ -1,4 +1,6 @@
 package comp2450;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.InputMismatchException;
 import java.util.List;
@@ -11,6 +13,42 @@ public class MainREPL {
     public static Maze defaultMaze2 = new Maze(15,15);
     public static ArrayList<Maze> mazes = new ArrayList<>(List.of(defaultMaze1, defaultMaze2));
     public static Maze selectedMaze = mazes.get(0);
+
+    // Build default mazes
+    public static void buildDefaultMaze(String filename, Maze maze) {
+        File file = new File("src/main/java/comp2450/" + filename);
+        try {
+            Scanner scan_file = new Scanner(file);
+            int currLine = 0;
+            while (scan_file.hasNextLine()) {
+                String line = scan_file.nextLine();
+                for (int i = 0; i < line.length(); i++) {
+                    maze.coords[i][currLine] = String.valueOf(line.charAt(i)) + "  ";
+                }
+                currLine = currLine + 1;
+            }
+            scan_file.close();
+        } catch (FileNotFoundException fnfe) {
+            System.out.println("File not found.");
+        }
+
+        // Add player to maze
+        int playerX;
+        int playerY;
+        if (maze == defaultMaze1) {
+            playerX = 1;
+            playerY = 7;
+        }
+        else {
+            playerX = 8;
+            playerY = 15;
+        }
+        maze.player.position.x = playerX;
+        maze.player.position.y = playerY;
+        //maze.player = new Player(maze, playerX, playerY);
+        maze.coords[playerX-1][playerY-1] = Print.BLUE + "■  " + Print.RESET;
+        maze.playerAdded = true;
+    }
 
     // User selection and formatting
     public static int get_user_selection(int highestValidNumber) {
@@ -156,23 +194,23 @@ public class MainREPL {
             System.out.print("Pick the player's initial Y coordinate (from 1-" + selectedMaze.height + "): ");
             int playerY = get_user_selection(selectedMaze.height);
             selectedMaze.player = new Player(selectedMaze, playerX, playerY);
-            selectedMaze.coords[playerX-1][playerY-1] = Print.BLUE + "■ " + Print.RESET;
+            selectedMaze.coords[playerX-1][playerY-1] = Print.BLUE + "■  " + Print.RESET;
             selectedMaze.playerAdded = true;
             System.out.println(Print.GREEN + "\nPlayer created successfully." + Print.RESET);
         }
         else if (s == 1) {
-            selectedMaze.coords[selectedMaze.player.position.x-1][selectedMaze.player.position.y-1] = "□ ";
+            selectedMaze.coords[selectedMaze.player.position.x-1][selectedMaze.player.position.y-1] = "□  ";
             System.out.print("Pick the player's new X coordinate (from 1-" + selectedMaze.width + "): ");
             int playerX = get_user_selection(selectedMaze.width);
             System.out.print("Pick the player's new Y coordinate (from 1-" + selectedMaze.height + "): ");
             int playerY = get_user_selection(selectedMaze.height);
-            selectedMaze.coords[playerX-1][playerY-1] = Print.BLUE + "■ " + Print.RESET;
+            selectedMaze.coords[playerX-1][playerY-1] = Print.BLUE + "■  " + Print.RESET;
             selectedMaze.player.position.setX(playerX);
             selectedMaze.player.position.setY(playerY);
             System.out.println(Print.GREEN + "\nPlayer moved successfully." + Print.RESET);
         }
         else {
-            selectedMaze.coords[selectedMaze.player.position.x-1][selectedMaze.player.position.y-1] = "□ ";
+            selectedMaze.coords[selectedMaze.player.position.x-1][selectedMaze.player.position.y-1] = "□  ";
             selectedMaze.playerAdded = false;
             System.out.println(Print.GREEN + "\nPlayer removed successfully." + Print.RESET);
         }
@@ -213,12 +251,12 @@ public class MainREPL {
         int selection = get_user_selection(selectedMaze.guards.size());
         Guard guard = selectedMaze.guards.get(selection-1);
         selectedMaze.guards.remove(guard);
-        selectedMaze.coords[guard.position.x-1][guard.position.y-1] = "□ ";
+        selectedMaze.coords[guard.position.x-1][guard.position.y-1] = "□  ";
         System.out.println(Print.GREEN + "\nGuard removed successfully." + Print.RESET);
     }
     public static void remove_all_guards() {
         while (selectedMaze.guards.size() > 0) {
-            selectedMaze.coords[selectedMaze.guards.get(0).position.x-1][selectedMaze.guards.get(0).position.y-1] = "□ ";
+            selectedMaze.coords[selectedMaze.guards.get(0).position.x-1][selectedMaze.guards.get(0).position.y-1] = "□  ";
             selectedMaze.guards.remove(0);
         }
     }
@@ -239,7 +277,7 @@ public class MainREPL {
             int guardY = get_user_selection(selectedMaze.height);
             Guard guard = new Guard(selectedMaze, guardX, guardY);
             selectedMaze.guards.add(guard);
-            selectedMaze.coords[guardX-1][guardY-1] = Print.RED + "■ " + Print.RESET;
+            selectedMaze.coords[guardX-1][guardY-1] = Print.RED + "■  " + Print.RESET;
             System.out.println(Print.GREEN + "\nGuard created successfully." + Print.RESET);
         }
         else if (s == 2) {
@@ -286,12 +324,12 @@ public class MainREPL {
         int selection = get_user_selection(selectedMaze.items.size());
         Item item = selectedMaze.items.get(selection-1);
         selectedMaze.items.remove(item);
-        selectedMaze.coords[item.getX()-1][item.getY()-1] = "□ ";
+        selectedMaze.coords[item.getX()-1][item.getY()-1] = "□  ";
         System.out.println(Print.GREEN + "\nItem removed successfully." + Print.RESET);
     }
     public static void remove_all_items() {
         while (!selectedMaze.items.isEmpty()) {
-            selectedMaze.coords[selectedMaze.items.get(0).getX()-1][selectedMaze.items.get(0).getY()-1] = "□ ";
+            selectedMaze.coords[selectedMaze.items.get(0).getX()-1][selectedMaze.items.get(0).getY()-1] = "□  ";
             selectedMaze.items.remove(0);
         }
     }
@@ -311,7 +349,7 @@ public class MainREPL {
             System.out.print("Pick the new item' Y coordinate (from 1-" + selectedMaze.height + "): ");
             int itemY = get_user_selection(selectedMaze.height);
             InstantExtraLife item = new InstantExtraLife(selectedMaze, new Coordinate(selectedMaze, itemX, itemY));
-            selectedMaze.coords[itemX-1][itemY-1] = Print.YELLOW + "■ " + Print.RESET;
+            selectedMaze.coords[itemX-1][itemY-1] = Print.YELLOW + "■  " + Print.RESET;
             selectedMaze.items.add(item);
             System.out.println(Print.GREEN + "\nItem created successfully." + Print.RESET);
         }
@@ -506,6 +544,8 @@ public class MainREPL {
         }
     }
     public static void main(String[] args) {
+        buildDefaultMaze("maze1.txt", defaultMaze1);
+        buildDefaultMaze("maze2.txt", defaultMaze2);
         print_legend();
         run_menu();
         scanner.close();

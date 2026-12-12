@@ -6,8 +6,8 @@ import java.util.ArrayList;
 
 public class Player implements Move {
     Maze maze;
-    int speed;
-    int lives;
+    int speed = 1;
+    int lives = 3;
     ArrayList<Item> inventory = new ArrayList<>();
     ArrayList<Assignment> assignmentInventory = new ArrayList<>();
     int points = 0;
